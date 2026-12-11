@@ -25,3 +25,14 @@ jobs:
         run: ruff check .
       - name: Test
         run: pytest -q
+
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v5
+      - name: Build the image
+        run: docker build -t ci-practice:${{ github.sha }} .
+      - name: Run the image
+        run: docker run --rm ci-practice:${{ github.sha }} python -c "import calc; print(calc.average([2, 4]))"
